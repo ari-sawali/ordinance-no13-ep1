@@ -1,0 +1,6 @@
+node_modules/
+out/
+qa/
+vo_wav/
+raw_mix.wav
+__pycache__/

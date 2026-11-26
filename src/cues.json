@@ -1,0 +1,343 @@
+{
+ "dur": 45.492,
+ "fps": 30,
+ "frames": 1365,
+ "segs": [
+  {
+   "i": 0,
+   "at": 0.2,
+   "dur": 3.158,
+   "file": "seg1.mp3",
+   "text": "In this town, nobody answers the phone after midnight."
+  },
+  {
+   "i": 1,
+   "at": 3.908,
+   "dur": 7.059,
+   "file": "seg2.mp3",
+   "text": "Every house has the same phone. It only rings once a year, always at 12:01 AM, always on the same night."
+  },
+  {
+   "i": 2,
+   "at": 11.367,
+   "dur": 2.508,
+   "file": "seg3.mp3",
+   "text": "Last year, my little brother answered it."
+  },
+  {
+   "i": 3,
+   "at": 14.525,
+   "dur": 3.622,
+   "file": "seg4.mp3",
+   "text": "A woman whispered: \"Thank you. Now someone else has to listen.\""
+  },
+  {
+   "i": 4,
+   "at": 18.697,
+   "dur": 6.92,
+   "file": "seg5.mp3",
+   "text": "He hasn't slept since. He says the ringing never stopped for him. He hears it in the walls. In the floor. Getting closer."
+  },
+  {
+   "i": 5,
+   "at": 26.166,
+   "dur": 6.92,
+   "file": "seg6.mp3",
+   "text": "Tonight is that night. It's 11:59. My mom taped the receiver down. My dad cut the cord yesterday."
+  },
+  {
+   "i": 6,
+   "at": 33.836,
+   "dur": 3.204,
+   "file": "seg7.mp3",
+   "text": "The phone just rang. It's not plugged into anything."
+  },
+  {
+   "i": 7,
+   "at": 37.99,
+   "dur": 5.201,
+   "file": "seg8.mp3",
+   "text": "And my brother is smiling at it... like he finally gets to give it back. Would you pick it up?"
+  }
+ ],
+ "subtitles": [
+  {
+   "start": 0.2,
+   "end": 1.954,
+   "text": "In this town, nobody answers"
+  },
+  {
+   "start": 1.954,
+   "end": 3.358,
+   "text": "the phone after midnight."
+  },
+  {
+   "start": 3.908,
+   "end": 5.589,
+   "text": "Every house has the same"
+  },
+  {
+   "start": 5.589,
+   "end": 7.269,
+   "text": "phone. It only rings once"
+  },
+  {
+   "start": 7.269,
+   "end": 8.95,
+   "text": "a year, always at 12:01"
+  },
+  {
+   "start": 8.95,
+   "end": 10.631,
+   "text": "AM, always on the same"
+  },
+  {
+   "start": 10.631,
+   "end": 10.967,
+   "text": "night."
+  },
+  {
+   "start": 11.367,
+   "end": 13.158,
+   "text": "Last year, my little brother"
+  },
+  {
+   "start": 13.158,
+   "end": 13.875,
+   "text": "answered it."
+  },
+  {
+   "start": 14.525,
+   "end": 16.171,
+   "text": "A woman whispered: Thank you."
+  },
+  {
+   "start": 16.171,
+   "end": 17.818,
+   "text": "Now someone else has to"
+  },
+  {
+   "start": 17.818,
+   "end": 18.147,
+   "text": "listen."
+  },
+  {
+   "start": 18.697,
+   "end": 19.9,
+   "text": "He hasn't slept since."
+  },
+  {
+   "start": 19.9,
+   "end": 21.405,
+   "text": "He says the ringing never"
+  },
+  {
+   "start": 21.405,
+   "end": 22.307,
+   "text": "stopped for him."
+  },
+  {
+   "start": 22.307,
+   "end": 23.812,
+   "text": "He hears it in the"
+  },
+  {
+   "start": 23.812,
+   "end": 25.015,
+   "text": "walls. In the floor."
+  },
+  {
+   "start": 25.015,
+   "end": 25.617,
+   "text": "Getting closer."
+  },
+  {
+   "start": 26.166,
+   "end": 27.704,
+   "text": "Tonight is that night."
+  },
+  {
+   "start": 27.704,
+   "end": 29.626,
+   "text": "It's 11:59. My mom taped"
+  },
+  {
+   "start": 29.626,
+   "end": 30.779,
+   "text": "the receiver down."
+  },
+  {
+   "start": 30.779,
+   "end": 32.702,
+   "text": "My dad cut the cord"
+  },
+  {
+   "start": 32.702,
+   "end": 33.086,
+   "text": "yesterday."
+  },
+  {
+   "start": 33.836,
+   "end": 35.26,
+   "text": "The phone just rang."
+  },
+  {
+   "start": 35.26,
+   "end": 37.04,
+   "text": "It's not plugged into anything."
+  },
+  {
+   "start": 37.99,
+   "end": 39.29,
+   "text": "And my brother is smiling"
+  },
+  {
+   "start": 39.29,
+   "end": 40.59,
+   "text": "at it... like he finally"
+  },
+  {
+   "start": 40.59,
+   "end": 41.891,
+   "text": "gets to give it back."
+  },
+  {
+   "start": 41.891,
+   "end": 43.191,
+   "text": "Would you pick it up?"
+  }
+ ],
+ "shots": [
+  {
+   "shot": 0,
+   "from": 0.2,
+   "to": 3.358
+  },
+  {
+   "shot": 1,
+   "from": 3.908,
+   "to": 10.967
+  },
+  {
+   "shot": 2,
+   "from": 11.367,
+   "to": 18.147
+  },
+  {
+   "shot": 3,
+   "from": 18.697,
+   "to": 25.617
+  },
+  {
+   "shot": 4,
+   "from": 26.166,
+   "to": 33.086
+  },
+  {
+   "shot": 5,
+   "from": 33.836,
+   "to": 37.04
+  },
+  {
+   "shot": 6,
+   "from": 37.99,
+   "to": 45.492
+  }
+ ],
+ "ev": {
+  "ring_flashback": 11.367,
+  "ring_main": 33.836,
+  "ring_main_end": 35.736,
+  "ticks_from": 26.166,
+  "ticks_to": 33.086,
+  "sting": 40.09,
+  "question_at": 41.641
+ },
+ "sfx": [
+  {
+   "t": 0.0,
+   "type": "impact",
+   "gain": 0.55
+  },
+  {
+   "t": 11.367,
+   "type": "ring",
+   "d": 1.6,
+   "gain": 0.3
+  },
+  {
+   "t": 33.836,
+   "type": "ring",
+   "d": 1.9,
+   "gain": 0.85
+  },
+  {
+   "t": 26.166,
+   "type": "ticks",
+   "d": 6.919999999999998,
+   "step": 1.0,
+   "gain": 0.5
+  },
+  {
+   "t": 40.09,
+   "type": "sting",
+   "gain": 0.8
+  },
+  {
+   "t": 41.641,
+   "type": "bell",
+   "f": 1318,
+   "gain": 0.35
+  },
+  {
+   "t": 3.688,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  },
+  {
+   "t": 11.147,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  },
+  {
+   "t": 18.477,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  },
+  {
+   "t": 25.946,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  },
+  {
+   "t": 33.616,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  },
+  {
+   "t": 37.77,
+   "type": "whoosh",
+   "d": 0.45,
+   "gain": 0.35
+  }
+ ],
+ "music": {
+  "bpm": 60,
+  "bars": [
+   "Am",
+   "F",
+   "Dm",
+   "E",
+   "Am",
+   "F",
+   "Dm",
+   "E"
+  ],
+  "final": 45.092
+ }
+}

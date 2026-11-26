@@ -5,6 +5,7 @@ import {
   useCurrentFrame, useVideoConfig, delayRender, continueRender,
 } from 'remotion';
 import cues from './cues.json';
+import {createR6Avatar, loadR6Assets, R6Avatar} from './r6/R6Avatar';
 
 export const FPS = 30;
 const W = 1080, H = 1920;
@@ -23,72 +24,6 @@ const lam = (c: string) => {
 const box = (w: number, h: number, d: number, c: string, x = 0, y = 0, z = 0) => {
   const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(c));
   ms.position.set(x, y, z); return ms;
-};
-
-// ---------- wajah Roblox klasik (canvas) ----------
-type Expr = 'neutral' | 'worried' | 'smile' | 'sleep' | 'blank';
-const faceTex = (skin: string, expr: Expr): THREE.CanvasTexture => {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
-  const g = cv.getContext('2d')!;
-  g.fillStyle = skin; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = '#14100c'; g.strokeStyle = '#14100c'; g.lineCap = 'round';
-  if (expr === 'sleep') { // mata tertutup: garis lengkung
-    g.lineWidth = 9;
-    for (const cx of [84, 172]) { g.beginPath(); g.arc(cx, 108, 20, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
-    g.beginPath(); g.arc(128, 176, 12, 0, Math.PI); g.stroke();
-    return new THREE.CanvasTexture(cv);
-  }
-  for (const cx of [84, 172]) { // mata oval klasik
-    g.beginPath(); g.ellipse(cx, 106, 13, 24, 0, 0, Math.PI * 2); g.fill();
-  }
-  g.lineWidth = 8;
-  if (expr === 'worried') {
-    g.beginPath(); g.moveTo(62, 66); g.lineTo(106, 78); g.stroke();
-    g.beginPath(); g.moveTo(194, 66); g.lineTo(150, 78); g.stroke();
-    g.beginPath(); g.arc(128, 196, 16, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); // mulut cemas (∩ terbalik kecil)
-  } else if (expr === 'smile') { // senyum lebar menyeramkan
-    g.beginPath(); g.arc(128, 148, 52, Math.PI * 0.08, Math.PI * 0.92); g.stroke();
-    g.lineWidth = 6;
-    g.beginPath(); g.moveTo(80, 168); g.lineTo(80, 182); g.stroke();
-    g.beginPath(); g.moveTo(176, 168); g.lineTo(176, 182); g.stroke();
-  } else if (expr === 'blank') {
-    g.lineWidth = 7; g.beginPath(); g.moveTo(104, 178); g.lineTo(152, 178); g.stroke();
-  } else {
-    g.beginPath(); g.arc(128, 156, 26, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
-  }
-  return new THREE.CanvasTexture(cv);
-};
-
-// ---------- avatar R6 klasik ----------
-type Avatar = {
-  group: THREE.Group; rig: THREE.Group; head: THREE.Mesh;
-  armL: THREE.Group; armR: THREE.Group; legL: THREE.Group; legR: THREE.Group;
-  skin: string; curExpr: string;
-  setFace: (e: Expr) => void;
-};
-const makeAvatar = (skin: string, shirt: string, pants: string, hair: string, scale = 1): Avatar => {
-  const group = new THREE.Group(); const rig = new THREE.Group(); group.add(rig);
-  const mkLimb = (w: number, h: number, d: number, c: string, px: number, py: number) => {
-    const pivot = new THREE.Group(); pivot.position.set(px, py, 0);
-    const m = box(w, h, d, c, 0, -h / 2, 0); pivot.add(m); rig.add(pivot); return pivot;
-  };
-  const torso = box(1.24, 1.24, 0.62, shirt, 0, 1.86, 0); rig.add(torso);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.92, 0.98),
-    [lam(skin), lam(skin), lam(skin), lam(skin),
-     new THREE.MeshLambertMaterial({map: faceTex(skin, 'neutral')}), lam(skin)]);
-  head.position.set(0, 2.94, 0); rig.add(head);
-  const hairM = box(1.2, 0.22, 1.04, hair, 0, 3.48, 0); rig.add(hairM);
-  const armL = mkLimb(0.56, 1.24, 0.56, skin, -0.92, 2.44);
-  const armR = mkLimb(0.56, 1.24, 0.56, skin, 0.92, 2.44);
-  const legL = mkLimb(0.58, 1.24, 0.58, pants, -0.32, 1.24);
-  const legR = mkLimb(0.58, 1.24, 0.58, pants, 0.32, 1.24);
-  group.scale.setScalar(scale);
-  const av: Avatar = {group, rig, head, armL, armR, legL, legR, skin, curExpr: 'neutral',
-    setFace: (e: Expr) => {
-      if (av.curExpr === e) return; av.curExpr = e;
-      (head.material as THREE.Material[])[4] = new THREE.MeshLambertMaterial({map: faceTex(av.skin, e)});
-    }};
-  return av;
 };
 
 // ---------- telepon dinding ----------
@@ -119,12 +54,12 @@ const buildPhone = () => {
 type Refs = {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera;
   phoneA: ReturnType<typeof buildPhone>; phoneB: ReturnType<typeof buildPhone>;
-  narrator: Avatar; brother: Avatar; mom: Avatar; dad: Avatar;
-  brotherBed: Avatar; brotherClose: Avatar; moon: THREE.Mesh;
+  narrator: R6Avatar; brother: R6Avatar; mom: R6Avatar; dad: R6Avatar;
+  brotherBed: R6Avatar; brotherClose: R6Avatar; moon: THREE.Mesh;
 };
 const LX = 100, BX = 200; // living room x, bedroom x
 
-const buildScene = (canvas: HTMLCanvasElement): Refs => {
+const buildScene = (canvas: HTMLCanvasElement, assets: Awaited<ReturnType<typeof loadR6Assets>>): Refs => {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
   renderer.setSize(W, H); renderer.setPixelRatio(1);
   const scene = new THREE.Scene();
@@ -200,16 +135,16 @@ const buildScene = (canvas: HTMLCanvasElement): Refs => {
   bed.add(box(1.9, 0.3, 1.1, '#d8d4c8', 0, 1.05, -2.2));            // bantal
   bed.add(box(2.6, 1.7, 0.12, '#0d1220', 3.6, 4.2, -2.82));        // jendela
 
-  const SKIN = '#f5cd30';
-  const narrator = makeAvatar(SKIN, '#2e5fa3', '#3a3f4a', '#241a12');
+  const YELLOW = '#f5cd30';
+  const narrator = createR6Avatar(assets, {skin: YELLOW, torsoColor: YELLOW, legColor: YELLOW, shirt: true, pants: true, face: 'smile'});
   narrator.group.position.set(LX + 3.6, 0, 0.6); narrator.group.rotation.y = -0.5; scene.add(narrator.group);
-  const brother = makeAvatar(SKIN, '#a33327', '#2c2c34', '#17110c', 0.8);
+  const brother = createR6Avatar(assets, {skin: YELLOW, torsoColor: '#0d69ac', legColor: YELLOW, pants: true, hair: 'pal', face: 'smile', scale: 0.8});
   brother.group.position.set(LX + 0.6, 0, -1.1); brother.group.rotation.y = 0.25; scene.add(brother.group);
-  const mom = makeAvatar(SKIN, '#7a3d6e', '#33262e', '#0f0b09');
+  const mom = createR6Avatar(assets, {skin: YELLOW, torsoColor: YELLOW, legColor: YELLOW, shirt: true, pants: true, hair: 'auburn', face: 'smile'});
   mom.group.position.set(LX - 0.9, 0, -0.4); mom.group.rotation.y = 0.7; scene.add(mom.group);
-  const dad = makeAvatar(SKIN, '#38663a', '#2e2a24', '#100d0a');
+  const dad = createR6Avatar(assets, {skin: YELLOW, torsoColor: '#4b974b', legColor: YELLOW, pants: true, face: 'smile'});
   dad.group.position.set(LX - 1.5, 0, -1.7); dad.group.rotation.y = 0.9; scene.add(dad.group);
-  const brotherBed = makeAvatar(SKIN, '#a33327', '#2c2c34', '#17110c', 0.8);
+  const brotherBed = createR6Avatar(assets, {skin: YELLOW, torsoColor: '#0d69ac', legColor: YELLOW, pants: true, hair: 'pal', face: 'worried', scale: 0.8});
   brotherBed.group.position.set(BX, 1.18, 0.4); brotherBed.group.rotation.x = -Math.PI / 2; scene.add(brotherBed.group);
   const phoneB = buildPhone(); phoneB.g.position.set(LX + 1.7, 3.1, -2.95); scene.add(phoneB.g);
   phoneB.g.visible = false; phoneA.g.visible = true;
@@ -240,7 +175,7 @@ const updateScene = (r: Refs, frame: number) => {
   if (shot === 4) { r.mom.group.visible = true; r.dad.group.visible = true; r.brother.group.visible = false; r.narrator.group.visible = true; }
   if (shot === 6) { r.brother.group.visible = true; r.narrator.group.visible = false; r.mom.group.visible = false; r.dad.group.visible = false; }
 
-  const breathe = (av: Avatar, ph: number) => { av.rig.position.y = Math.sin(frame * 0.055 + ph) * 0.02; };
+  const breathe = (av: R6Avatar, ph: number) => { av.rig.position.y = Math.sin(frame * 0.055 + ph) * 0.02; };
 
   if (shot === 0) {
     cam([0, 2.7, 15.2], [0, 2.6, 11.6], [0, 3.2, 6], [0, 3.1, 6]);
@@ -248,7 +183,7 @@ const updateScene = (r: Refs, frame: number) => {
   } else if (shot === 1) {
     cam([LX + 4.8, 3.4, 6.8], [LX + 3.6, 3.1, 5.2], [LX + 0.8, 2.6, -2.2], [LX + 1.1, 2.7, -2.4]);
     for (const [i, av] of [r.narrator, r.brother, r.mom, r.dad].entries()) breathe(av, i * 1.7);
-    r.brother.setFace('neutral');
+    r.brother.setFace('smile');
   } else if (shot === 2) {
     cam([LX + 3.4, 3.2, 3.4], [LX + 2.9, 3.0, 2.4], [LX + 1.2, 2.9, -2.6], [LX + 1.4, 2.95, -2.8]);
     // adik mengangkat gagang: anticipation mundur lalu overshoot ke telinga
@@ -256,7 +191,7 @@ const updateScene = (r: Refs, frame: number) => {
     const lp = spr(frame, liftF, 9, 150);
     r.brother.armR.rotation.x = -2.35 * lp; r.brother.armR.rotation.z = -0.25 * lp;
     r.brother.head.rotation.z = 0.13 * lp; r.brother.head.rotation.x = 0.05 * Math.sin(frame * 0.04);
-    r.brother.setFace(t < S(3).at + 0.4 ? 'neutral' : 'worried');
+    r.brother.setFace(t < S(3).at + 0.4 ? 'smile' : 'worried');
     breathe(r.narrator, 0); breathe(r.mom, 2); breathe(r.dad, 3);
   } else if (shot === 3) {
     cam([BX - 2.9, 3.9, 3.6], [BX - 2.4, 3.6, 2.6], [BX, 1.5, -2.1], [BX + 0.1, 1.5, -2.3]);
@@ -294,7 +229,7 @@ const updateScene = (r: Refs, frame: number) => {
     cam([LX + 1.55, 2.9, 2.6], [LX + 1.55, 2.85, 1.7], [LX + 1.55, 2.75, -1.15], [LX + 1.55, 2.72, -1.15]);
     const stingF = Math.round(EV.sting * FPS);
     if (t >= EV.sting) {
-      r.brother.setFace('smile');
+      r.brother.setFace('creepy');
       const pop = 1 + 0.09 * Math.sin(Math.min(1, (frame - stingF) / 12) * Math.PI);
       r.brother.head.scale.setScalar(pop);
     } else { r.brother.setFace('blank'); r.brother.head.scale.setScalar(1); }
@@ -307,12 +242,17 @@ const ThreeScene: React.FC = () => {
   const frame = useCurrentFrame();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const refsRef = React.useRef<Refs | null>(null);
-  const [handle] = React.useState(() => delayRender('three-ord-init'));
+  const buildingRef = React.useRef(false);
+  const [handle] = React.useState(() => delayRender('three-r6-init'));
   React.useLayoutEffect(() => {
-    if (!refsRef.current && canvasRef.current) {
-      refsRef.current = buildScene(canvasRef.current);
-      updateScene(refsRef.current, frame);
-      continueRender(handle); return;
+    if (!refsRef.current && canvasRef.current && !buildingRef.current) {
+      buildingRef.current = true;
+      loadR6Assets().then((assets) => {
+        refsRef.current = buildScene(canvasRef.current!, assets);
+        updateScene(refsRef.current, frame);
+        continueRender(handle);
+      });
+      return;
     }
     if (refsRef.current) updateScene(refsRef.current, frame);
   });
@@ -342,6 +282,8 @@ export const Main: React.FC = () => {
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const sub = cues.subtitles.find((x) => t >= x.start && t < x.end);
+  const curShot = (cues.shots.find((s) => t >= s.from && t < s.to) ?? cues.shots[cues.shots.length - 1]).shot;
+  const capTop = curShot === 6 ? 1152 : 1210; // shot 6: caption lebih tinggi biar ga nutup mulut
   const subPop = sub ? spr(frame, Math.round(sub.start * fps), 12, 230) : 0;
   const inShot0 = t < cues.shots[0].to;
   const chip = t >= S(1).at && t < S(1).at + S(1).dur ? '12:01 AM'
@@ -406,7 +348,7 @@ export const Main: React.FC = () => {
       {/* caption VO — 62-72% tinggi */}
       {sub && !inShot0 && t < qAt && (
         <div style={{
-          position: 'absolute', left: 48, right: 48, top: 1210,
+          position: 'absolute', left: 48, right: 48, top: capTop,
           display: 'flex', justifyContent: 'center',
           transform: `scale(${0.86 + 0.14 * subPop}) translateY(${(1 - subPop) * 26}px)`, opacity: subPop,
         }}>

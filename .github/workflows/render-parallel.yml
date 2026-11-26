@@ -113,7 +113,7 @@ jobs:
             --frames="${{ matrix.start }}-${{ matrix.end }}" \
             --muted \
             --concurrency="${{ inputs.concurrency }}" \
-            --gl=angle
+            --gl=swangle
 
       - uses: actions/upload-artifact@v4
         with:
